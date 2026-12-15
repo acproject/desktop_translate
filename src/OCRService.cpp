@@ -212,7 +212,13 @@ static size_t WriteCallback(void* contents, size_t size, size_t nmemb, void* use
     return size * nmemb;
 }
 
-OCRResult OCRService::recognizeText(const QImage& image) {
+static int cancellationProgressCallback(void* clientp, curl_off_t, curl_off_t, curl_off_t, curl_off_t) {
+    const auto* cancellation = static_cast<const std::atomic<bool>*>(clientp);
+    return cancellation && cancellation->load() ? 1 : 0;
+}
+
+OCRResult OCRService::recognizeText(const QImage& image, int timeoutSeconds,
+                                    const std::atomic<bool>* cancellation, int maxTokens) {
     OCRResult result;
     
     if (image.isNull()) {
@@ -247,7 +253,7 @@ OCRResult OCRService::recognizeText(const QImage& image) {
                 }}
             }
         }},
-        {"max_tokens", 4096},
+        {"max_tokens", maxTokens},
         {"temperature", 0}
     };
     
@@ -270,8 +276,13 @@ OCRResult OCRService::recognizeText(const QImage& image) {
     curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE_LARGE, static_cast<curl_off_t>(body.size()));
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
-    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60L);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, static_cast<long>(timeoutSeconds));
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
+    if (cancellation) {
+        curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
+        curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, cancellationProgressCallback);
+        curl_easy_setopt(curl, CURLOPT_XFERINFODATA, cancellation);
+    }
     
     // 设置请求头
     struct curl_slist* headers = nullptr;
@@ -346,9 +357,10 @@ OCRResult OCRService::recognizeText(const QImage& image) {
     return result;
 }
 
-OCRResult OCRService::recognizeText(const QString& imagePath) {
+OCRResult OCRService::recognizeText(const QString& imagePath, int timeoutSeconds,
+                                    const std::atomic<bool>* cancellation, int maxTokens) {
     QImage image(imagePath);
-    return recognizeText(image);
+    return recognizeText(image, timeoutSeconds, cancellation, maxTokens);
 }
 
 QImage OCRService::captureScreenArea(int x, int y, int width, int height) {

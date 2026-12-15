@@ -398,6 +398,11 @@ size_t WriteCallback(void* contents, size_t size, size_t nmemb, std::string* use
     return totalSize;
 }
 
+int cancellationProgressCallback(void* clientp, curl_off_t, curl_off_t, curl_off_t, curl_off_t) {
+    const auto* cancellation = static_cast<const std::atomic<bool>*>(clientp);
+    return cancellation && cancellation->load() ? 1 : 0;
+}
+
 TranslationService& TranslationService::instance() {
     static TranslationService service;
     return service;
@@ -447,7 +452,8 @@ std::string TranslationService::buildRequestBody(const std::string& text) {
     return requestBody.dump();
 }
 
-std::string TranslationService::sendHttpRequest(const std::string& body) {
+std::string TranslationService::sendHttpRequest(const std::string& body,
+                                                const std::atomic<bool>* cancellation) {
     CURL* curl = curl_easy_init();
     if (!curl) {
         throw std::runtime_error("Failed to initialize CURL");
@@ -472,6 +478,11 @@ std::string TranslationService::sendHttpRequest(const std::string& body) {
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, timeout_);
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
+    if (cancellation) {
+        curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
+        curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, cancellationProgressCallback);
+        curl_easy_setopt(curl, CURLOPT_XFERINFODATA, cancellation);
+    }
     
     // 设置请求头
     struct curl_slist* headers = nullptr;
@@ -569,7 +580,8 @@ TranslationResult TranslationService::parseResponse(const std::string& response,
     return result;
 }
 
-TranslationResult TranslationService::translate(const std::string& text) {
+TranslationResult TranslationService::translate(const std::string& text,
+                                                 const std::atomic<bool>* cancellation) {
     TranslationResult result;
     result.original_text = text;
     
@@ -587,7 +599,7 @@ TranslationResult TranslationService::translate(const std::string& text) {
         }
 
         std::string requestBody = buildRequestBody(requestText);
-        std::string response = sendHttpRequest(requestBody);
+        std::string response = sendHttpRequest(requestBody, cancellation);
         result = parseResponse(response, text);
     } catch (const std::exception& e) {
         result.success = false;

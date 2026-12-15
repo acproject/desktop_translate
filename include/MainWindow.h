@@ -19,6 +19,7 @@ class SelectionOverlay;
 class TranslationResultWindow;
 class TestWindow;
 class DictionaryWindow;
+class PdfTranslateWindow;
 class Config;
 struct TranslationResult;
 struct DictionaryResult;
@@ -45,6 +46,9 @@ public slots:
 
     // 显示字典窗口
     void showDictionaryWindow();
+
+    // 显示 PDF 全文翻译窗口
+    void showPdfTranslateWindow();
 
 private slots:
     void onSelectionComplete(const QRect& rect);
@@ -82,6 +86,7 @@ private:
     QAction* action_test_window_{nullptr};
     QAction* action_hover_window_{nullptr};
     QAction* action_dictionary_{nullptr};
+    QAction* action_pdf_translate_{nullptr};
     
     // 选区覆盖层
     std::unique_ptr<SelectionOverlay> selection_overlay_;
@@ -94,6 +99,9 @@ private:
 
     // 字典窗口
     std::unique_ptr<DictionaryWindow> dictionary_window_;
+
+    // PDF 全文翻译窗口
+    std::unique_ptr<PdfTranslateWindow> pdf_translate_window_;
     
     // 当前选区位置
     QPoint current_selection_pos_;

@@ -38,6 +38,11 @@ if ! pkg-config --exists libcurl 2>/dev/null; then
     exit 1
 fi
 
+if ! command -v pdftotext &> /dev/null; then
+    echo -e "${YELLOW}提示: 未安装 poppler-utils，PDF 全文翻译将不可用（不影响其他功能）${NC}"
+    echo "Ubuntu/Debian: sudo apt install poppler-utils"
+fi
+
 if [ "$DESKTOP_TRANSLATE_ENABLE_LLAMA_CUDA" = "ON" ] && ! command -v nvcc &> /dev/null; then
     echo -e "${RED}错误: 默认启用了 llama.cpp CUDA 构建，但未找到 nvcc${NC}"
     echo "可安装 CUDA Toolkit，或临时执行: DESKTOP_TRANSLATE_ENABLE_LLAMA_CUDA=OFF ./build.sh"

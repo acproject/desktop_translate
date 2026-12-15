@@ -9,6 +9,7 @@
 #include "OCRService.h"
 #include "DictionaryWindow.h"
 #include "DictionaryService.h"
+#include "PdfTranslateWindow.h"
 #include "ModelServiceManager.h"
 #include <QApplication>
 #include <QClipboard>
@@ -135,6 +136,9 @@ void MainWindow::setupUI() {
     dictionary_window_ = std::make_unique<DictionaryWindow>(nullptr);
     dictionary_window_->setWindowIcon(QApplication::windowIcon());
 
+    pdf_translate_window_ = std::make_unique<PdfTranslateWindow>(nullptr);
+    pdf_translate_window_->setWindowIcon(QApplication::windowIcon());
+
     result_window_->hide();
 
     primary_selection_timer_ = new QTimer(this);
@@ -167,6 +171,7 @@ void MainWindow::setupSystemTray() {
     action_test_window_ = new QAction(tr("显示测试窗口 (&T)"), this);
     action_dictionary_ = new QAction(tr("字典查询 (&D)"), this);
     action_dictionary_->setShortcut(QKeySequence(QString::fromStdString(config.getShortcutDictionary())));
+    action_pdf_translate_ = new QAction(tr("PDF 全文翻译 (&P)"), this);
     action_hover_window_ = new QAction(tr("悬浮气泡翻译 (&H)"), this);
     action_hover_window_->setShortcut(QKeySequence(QString::fromStdString(config.getShortcutHoverTranslationToggle())));
     action_hover_window_->setCheckable(true);
@@ -179,6 +184,7 @@ void MainWindow::setupSystemTray() {
     tray_menu_->addAction(action_clipboard_translate_);
     tray_menu_->addAction(action_test_window_);
     tray_menu_->addAction(action_dictionary_);
+    tray_menu_->addAction(action_pdf_translate_);
     tray_menu_->addAction(action_hover_window_);
     tray_menu_->addSeparator();
     tray_menu_->addAction(action_settings_);
@@ -246,6 +252,7 @@ void MainWindow::setupConnections() {
     connect(action_clipboard_translate_, &QAction::triggered, this, &MainWindow::translateFromClipboard);
     connect(action_test_window_, &QAction::triggered, this, &MainWindow::showTestWindow);
     connect(action_dictionary_, &QAction::triggered, this, &MainWindow::showDictionaryWindow);
+    connect(action_pdf_translate_, &QAction::triggered, this, &MainWindow::showPdfTranslateWindow);
     connect(action_hover_window_, &QAction::toggled, this, &MainWindow::toggleHoverTranslation);
     connect(action_settings_, &QAction::triggered, this, &MainWindow::onSettingsAction);
     connect(action_about_, &QAction::triggered, this, &MainWindow::onAboutAction);
@@ -851,6 +858,17 @@ void MainWindow::showDictionaryWindow() {
     } else {
         qDebug() << "ERROR: dictionary_window_ is null!";
     }
+}
+
+void MainWindow::showPdfTranslateWindow() {
+    if (!pdf_translate_window_) {
+        return;
+    }
+
+    pdf_translate_window_->show();
+    pdf_translate_window_->activateWindow();
+    pdf_translate_window_->raise();
+    pdf_translate_window_->setWindowState(Qt::WindowActive);
 }
 
 void MainWindow::showTestWindow() {

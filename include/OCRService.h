@@ -4,6 +4,7 @@
 #include <QString>
 #include <QImage>
 #include <memory>
+#include <atomic>
 
 namespace DesktopTranslate {
 
@@ -29,9 +30,13 @@ public:
     void setApiKey(const std::string& key);
     void setModel(const std::string& model);
     
-    // 识别图片中的文字
-    OCRResult recognizeText(const QImage& image);
-    OCRResult recognizeText(const QString& imagePath);
+    // 识别图片中的文字；timeoutSeconds 用于文字较多的整页 OCR
+    OCRResult recognizeText(const QImage& image, int timeoutSeconds = 60,
+                            const std::atomic<bool>* cancellation = nullptr,
+                            int maxTokens = 4096);
+    OCRResult recognizeText(const QString& imagePath, int timeoutSeconds = 60,
+                            const std::atomic<bool>* cancellation = nullptr,
+                            int maxTokens = 4096);
     QImage captureScreenArea(int x, int y, int width, int height);
     OCRResult recognizeScreenArea(int x, int y, int width, int height);
 

@@ -13,6 +13,7 @@ A simple desktop translation tool that supports region selection translation, cl
 - **Global Shortcuts**: Trigger translation with global shortcuts, no need to switch windows
 - **Translation Result Bubble**: Elegant floating bubble to display translation results, supports pinning and copying
 - **Dictionary Lookup** (cross-platform): Reuses the local LLM as a multilingual dictionary, providing translation, phonetic, part of speech, bilingual definitions, examples and notes
+- **Full-PDF Translation**: Extracts the PDF text layer first and OCRs only pages with little or garbled text; shows page-by-page source/translation and exports Markdown/TXT
 
 ## Screenshots
 
@@ -40,6 +41,9 @@ A simple desktop translation tool that supports region selection translation, cl
 sudo apt install cmake qt6-base-dev libcurl4-openssl-dev libx11-dev pkg-config
 # Optional: for region selection text capture
 sudo apt install xdotool xsel
+
+# Optional: full-PDF translation (provides pdfinfo / pdftotext / pdftoppm)
+sudo apt install poppler-utils
 ```
 
 ### Windows
@@ -48,6 +52,7 @@ sudo apt install xdotool xsel
 - CMake 3.20+
 - Qt6 (installed via vcpkg)
 - libcurl (installed via vcpkg)
+- Optional: Poppler for Windows (add the `bin` directory containing `pdfinfo.exe`, `pdftotext.exe`, and `pdftoppm.exe` to PATH, or place it under `poppler\Library\bin` next to the executable) for full-PDF translation
 
 ## Build
 
@@ -115,6 +120,7 @@ Shortcuts can be customized in the settings panel.
 - **Show Test Window (T)**: Open debug test window
 - **Floating Bubble Translation (H)**: Toggle floating translation bubble
 - **Dictionary Lookup (D)**: Open the standalone dictionary window (multilingual)
+- **Full-PDF Translation (P)**: Translate a PDF page by page and export the bilingual result
 - **Settings (O)**: Open settings panel
 - **About (A)**: Show version information
 - **Exit (X)**: Exit the program
@@ -141,6 +147,12 @@ Open the standalone window from the tray menu **Dictionary Lookup (D)** or via t
 - The raw LLM response is also kept at the bottom as a fallback
 
 > Fully supported on Windows / macOS as well — the implementation only depends on Qt + libcurl and has no platform-specific code.
+
+### Full-PDF Translation
+
+Open **Full-PDF Translation (P)** from the tray menu and choose a file. Poppler extracts the text layer first. A page is rasterized and sent to the existing OCR service only when its text is too short, contains many `(cid:` markers, or looks like garbled text. Long pages are split into translation chunks automatically. The result can be reviewed page by page and exported as Markdown or plain text.
+
+> Export is page-by-page aligned text; original images, tables, and page layout are not preserved. Scanned pages require the OCR model service.
 
 ## Configuration
 

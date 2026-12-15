@@ -95,7 +95,7 @@ Priority: optional
 Architecture: ${ARCH}
 Maintainer: ${MAINTAINER}
 Depends: ${DEPENDS}
-Recommends: xdotool, xsel
+Recommends: xdotool, xsel, poppler-utils
 Description: Desktop translation tool based on OCR and LLM
  A desktop translation utility built with Qt6, supporting OCR,
  clipboard translation and floating translation bubbles.

@@ -15,6 +15,7 @@
 - **快捷键**：全局快捷键触发翻译，无需切换窗口
 - **翻译结果气泡**：优雅的浮动气泡展示翻译结果，支持钉住和复制
 - **字典查询**（跨平台）：复用本地大模型充当多语言字典，输入单词即可获得翻译、拼音/音标、词性、双语释义、例句等结构化结果
+- **PDF 全文翻译**：优先提取 PDF 文本层，文字过少或疑似扫描的页面自动转图片 OCR；逐页显示原文/译文，支持进度、停止和导出 Markdown/TXT
 
 ## 截图
 
@@ -42,6 +43,9 @@
 sudo apt install cmake qt6-base-dev libcurl4-openssl-dev libx11-dev pkg-config
 # 可选：用于框选文本捕获
 sudo apt install xdotool xsel
+
+# 可选：PDF 全文翻译（提供 pdfinfo / pdftotext / pdftoppm）
+sudo apt install poppler-utils
 ```
 
 ### Windows
@@ -50,6 +54,7 @@ sudo apt install xdotool xsel
 - CMake 3.20+
 - Qt6 (通过 vcpkg 安装)
 - libcurl (通过 vcpkg 安装)
+- 可选：Poppler for Windows（将包含 `pdfinfo.exe`、`pdftotext.exe`、`pdftoppm.exe` 的 `bin` 目录加入 PATH，或放到程序目录的 `poppler\Library\bin` 下），用于 PDF 全文翻译
 
 ## 构建
 
@@ -117,6 +122,7 @@ cmake --build . --config Release
 - **显示测试窗口 (T)**：打开调试测试窗口
 - **悬浮气泡翻译 (H)**：开启/关闭悬浮翻译气泡
 - **字典查询 (D)**：打开独立字典查询窗口，支持多语言词典
+- **PDF 全文翻译 (P)**：选择 PDF 后逐页提取/识别并翻译，可导出双语对照结果
 - **设置 (O)**：打开设置面板
 - **关于 (A)**：显示版本信息
 - **退出 (X)**：退出程序
@@ -143,6 +149,12 @@ cmake --build . --config Release
 - LLM 的原始响应作为兜底显示在底部
 
 > Windows / macOS 同样支持（仅依赖 Qt + libcurl，无平台特定代码）。
+
+### PDF 全文翻译
+
+通过托盘菜单 **PDF 全文翻译 (P)** 选择文件。程序先使用 Poppler 提取文本层；单页文字过少、存在大量 `(cid:)` 或乱码时，才将该页渲染为图片并调用现有 OCR 服务。长文本会按段落自动分块翻译，完成后可逐页查看双语内容并导出 Markdown 或 TXT。
+
+> 导出为逐页对照文本，不保留原 PDF 的图片、表格和版面位置。扫描页依赖 OCR 模型服务，翻译和 OCR 速度取决于本地模型。
 
 ## 配置
 
@@ -199,7 +211,7 @@ cmake --build . --config Release
   --model models/PaddleOCR-VL-1.5-GGUF \
   --port 8111 \
   --host 127.0.0.1 \
-  --ctx-size 4096
+  --ctx-size 16384
 ```
 
 ## 项目结构

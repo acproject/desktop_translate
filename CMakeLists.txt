@@ -93,6 +93,8 @@ set(SOURCES
     src/OCRService.cpp
     src/DictionaryService.cpp
     src/DictionaryWindow.cpp
+    src/PdfTranslateService.cpp
+    src/PdfTranslateWindow.cpp
 )
 
 set(HEADERS
@@ -109,6 +111,8 @@ set(HEADERS
     include/OCRService.h
     include/DictionaryService.h
     include/DictionaryWindow.h
+    include/PdfTranslateService.h
+    include/PdfTranslateWindow.h
 )
 
 # 可执行文件
@@ -188,7 +192,7 @@ endif()
 
 # 编译选项
 if(MSVC)
-    target_compile_options(${PROJECT_NAME} PRIVATE /W4)
+    target_compile_options(${PROJECT_NAME} PRIVATE /W4 /utf-8)
 else()
     target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra)
 endif()

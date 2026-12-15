@@ -413,7 +413,7 @@ ModelServiceManager::ServiceSpec ModelServiceManager::ocrServiceSpec() const {
         ocrProjectorPath(),
         ocrChatTemplatePath(),
         config.getOcrPort(),
-        8192
+        16384
     };
 }
 

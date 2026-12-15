@@ -5,6 +5,7 @@
 #include <functional>
 #include <future>
 #include <memory>
+#include <atomic>
 
 namespace DesktopTranslate {
 
@@ -27,8 +28,9 @@ public:
 
     static TranslationService& instance();
 
-    // 同步翻译
-    TranslationResult translate(const std::string& text);
+    // 同步翻译；cancellation 可中断正在进行的 HTTP 请求
+    TranslationResult translate(const std::string& text,
+                                 const std::atomic<bool>* cancellation = nullptr);
 
     // 异步翻译
     std::future<TranslationResult> translateAsync(const std::string& text);
@@ -53,7 +55,8 @@ private:
     std::string buildRequestBody(const std::string& text);
     
     // 发送HTTP请求
-    std::string sendHttpRequest(const std::string& body);
+    std::string sendHttpRequest(const std::string& body,
+                                const std::atomic<bool>* cancellation = nullptr);
     
     // 解析响应
     TranslationResult parseResponse(const std::string& response, const std::string& originalText);

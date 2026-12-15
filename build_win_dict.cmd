@@ -90,6 +90,7 @@ echo 启动后请:
 echo   1. 在设置面板中确认翻译服务地址/端口/模型
 echo   2. 启动本地翻译模型服务 (llama-server.exe)
 echo   3. 点击托盘菜单 "字典查询 (D)" 或按 Ctrl+F5 测试
+echo   4. PDF 全文翻译需另行安装 Poppler for Windows 并加入 PATH
 echo.
 pause
 endlocal
